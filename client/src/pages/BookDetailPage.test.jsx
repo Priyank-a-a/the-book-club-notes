@@ -70,7 +70,8 @@ describe("BookDetailPage", () => {
     expect(await screen.findByRole("heading", { name: "Dune" })).toBeInTheDocument();
     expect(screen.getByText("by Frank Herbert")).toBeInTheDocument();
     expect(screen.getByText("Desert planet.")).toBeInTheDocument();
-    expect(screen.getByText(/2 club notes · 1 pinned to the intro/)).toBeInTheDocument();
+    expect(screen.getByText("2 club notes")).toBeInTheDocument();
+    expect(screen.getByText("1 pinned to the intro")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /play video/i })).toBeInTheDocument();
     expect(screen.getByText("Spice must flow")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: /ai summary/i })).toBeInTheDocument();

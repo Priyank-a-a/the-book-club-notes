@@ -4,6 +4,8 @@ import {
   friendlyError,
   summariseBook,
 } from "../api.js";
+import EmptyState from "./EmptyState.jsx";
+import { SparkIcon } from "./Icons.jsx";
 
 function bulletsFromText(text) {
   return String(text || "")
@@ -82,7 +84,12 @@ export default function SummaryPanel({ bookId, notesCount }) {
   return (
     <section className="panel summary-panel">
       <div className="panel-head">
-        <h2 className="panel-title">AI summary</h2>
+        <h2 className="panel-title">
+          <span className="title-icon" aria-hidden="true">
+            <SparkIcon size={16} />
+          </span>
+          AI summary
+        </h2>
         {remaining != null && (
           <span className={outOfQuota ? "count-chip is-warn" : "count-chip"}>
             {remaining} of {limit} left today
@@ -97,7 +104,7 @@ export default function SummaryPanel({ bookId, notesCount }) {
         </p>
         <button
           type="button"
-          className="btn primary"
+          className="btn primary gradient"
           onClick={handleSummarise}
           disabled={loading || outOfQuota}
         >
@@ -124,6 +131,20 @@ export default function SummaryPanel({ bookId, notesCount }) {
         <p className="ok inline" role="status">
           {info}
         </p>
+      )}
+
+      {!loading && !error && !info && visibleBullets.length === 0 && (
+        <EmptyState
+          compact
+          icon="spark"
+          tone="amber"
+          title={notesCount === 0 ? "Nothing to summarise yet" : "Your summary will appear here"}
+          message={
+            notesCount === 0
+              ? "Add a few notes first, then come back for a quick recap."
+              : "Hit Summarise to turn the club's notes into a short recap."
+          }
+        />
       )}
 
       {visibleBullets.length > 0 && (

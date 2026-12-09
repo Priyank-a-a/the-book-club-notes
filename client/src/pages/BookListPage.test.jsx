@@ -105,4 +105,24 @@ describe("BookListPage", () => {
     renderAt();
     await waitFor(() => expect(screen.getByText(/no books match/i)).toBeInTheDocument());
   });
+
+  it("shows each book once even if the API returns duplicates", async () => {
+    fetchBooks.mockResolvedValue({ books: [...BOOKS, BOOKS[0], { ...BOOKS[1] }] });
+    renderAt();
+    await screen.findByText("Dune");
+    expect(screen.getAllByRole("link")).toHaveLength(3);
+    expect(screen.getByText("3 on shelf")).toBeInTheDocument();
+  });
+
+  it("offers a way back to all books from an empty filtered shelf", async () => {
+    fetchBooks.mockImplementation(async (genre) =>
+      genre === "nonfiction" ? { books: [] } : { books: [BOOKS[0]] },
+    );
+    const user = userEvent.setup();
+    renderAt("/?genre=nonfiction");
+    await screen.findByText(/no books match/i);
+    await user.click(screen.getByRole("button", { name: /show all books/i }));
+    expect(await screen.findByText("Dune")).toBeInTheDocument();
+    expect(screen.getByTestId("loc")).toHaveTextContent("");
+  });
 });

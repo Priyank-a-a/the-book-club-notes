@@ -71,6 +71,13 @@ npm test
 
 Runs the API suite (`node --test`, needs local MongoDB; uses throwaway `book-club-notes-test*` databases and a fake Groq stream) and the UI suite (Vitest + React Testing Library in jsdom). Run either alone with `npm test --prefix server` or `npm test --prefix client`.
 
+**Coverage:** `npm run test:coverage` regenerates both reports (committed to the repo). Open `server/coverage/index.html` and `client/coverage/index.html` in a browser for line-by-line detail; `coverage-summary.json` and `lcov.info` sit alongside for tooling.
+
+| Suite | Statements | Branches | Functions | Lines |
+| --- | --- | --- | --- | --- |
+| API (`server/coverage`, c8) | 88.33% | 77.24% | 90.32% | 88.33% |
+| UI (`client/coverage`, Vitest v8) | 95.12% | 88.74% | 88.57% | 95.12% |
+
 All tested scenarios, edge cases, and breakages found during exploratory testing are listed in [`test-scenarios.csv`](test-scenarios.csv).
 
 ## Shared sample video
@@ -136,7 +143,14 @@ One `docker compose up` starts web + API + database.
 
 ### 4. Deploy
 
-Redeploy after saving env vars. On first API request the app **auto-seeds** five books if the database is empty.
+Redeploy after saving env vars. On first API request the app **auto-seeds** five books if the database is empty. Seeding upserts on title + author (backed by a unique index), so several serverless instances cold-starting at once cannot insert duplicates.
+
+**Cleaning up duplicates from older deploys.** Earlier versions could seed the shelf twice when two cold starts raced. To merge the copies (notes are combined, the furthest video position is kept), run against your Atlas database — dry run first, then apply:
+
+```bash
+MONGODB_URI="<atlas uri>" npm run dedupe:books --prefix server            # report only
+MONGODB_URI="<atlas uri>" npm run dedupe:books --prefix server -- --apply # merge + build unique index
+```
 
 ### 5. Smoke-check the live URL
 

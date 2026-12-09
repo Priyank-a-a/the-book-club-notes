@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { Link, Outlet, useLocation } from "react-router-dom";
 import { trackLocation } from "../lib/resume.js";
+import { BookIcon } from "./Icons.jsx";
 import UserMenu from "./UserMenu.jsx";
 
 export default function Layout() {
@@ -13,10 +14,15 @@ export default function Layout() {
   return (
     <div className="shell">
       <header className="topbar">
-        <Link to="/" className="brand-link">
-          Book Club Notes
-        </Link>
-        <UserMenu />
+        <div className="topbar-inner">
+          <Link to="/" className="brand-link">
+            <span className="brand-mark" aria-hidden="true">
+              <BookIcon size={18} />
+            </span>
+            <span className="brand-name">Book Club Notes</span>
+          </Link>
+          <UserMenu />
+        </div>
       </header>
       <Outlet />
     </div>

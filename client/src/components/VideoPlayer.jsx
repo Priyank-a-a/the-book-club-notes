@@ -1,5 +1,6 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
 import { friendlyError, saveVideoPosition } from "../api.js";
+import { PauseIcon, PlayIcon } from "./Icons.jsx";
 
 function formatTime(seconds) {
   if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
@@ -258,7 +259,7 @@ const VideoPlayer = forwardRef(function VideoPlayer(
       : [];
 
   return (
-    <section className="panel">
+    <section className="panel video-panel">
       <div className="panel-head">
         <h2 className="panel-title">Intro video</h2>
         {status && <span className="video-status">{status}</span>}
@@ -277,20 +278,16 @@ const VideoPlayer = forwardRef(function VideoPlayer(
         </video>
 
         <div className="video-controls" role="group" aria-label="Video controls">
-          <div className="control-row">
-            <button
-              type="button"
-              className="btn primary play-btn"
-              onClick={handleTogglePlay}
-              aria-label={isPlaying ? "Pause video" : "Play video"}
-            >
-              {isPlaying ? "Pause" : "Play"}
-            </button>
-            <span className="time-readout">
-              {formatTime(displayTime)} / {formatTime(duration)}
-            </span>
-          </div>
+          <button
+            type="button"
+            className="play-btn"
+            onClick={handleTogglePlay}
+            aria-label={isPlaying ? "Pause video" : "Play video"}
+          >
+            {isPlaying ? <PauseIcon size={18} /> : <PlayIcon size={18} />}
+          </button>
 
+          <div className="seek-wrap">
           <label className="seek-label sr-only" htmlFor={`seek-${bookId}`}>
             Seek
           </label>
@@ -302,6 +299,9 @@ const VideoPlayer = forwardRef(function VideoPlayer(
             max={duration || Math.max(displayTime, 1)}
             step={0.1}
             value={Math.min(displayTime, duration || displayTime || 0)}
+            style={{
+              "--progress": `${duration > 0 ? Math.min(100, (displayTime / duration) * 100) : 0}%`,
+            }}
             onChange={handleSeekInput}
             onMouseUp={handleSeekCommit}
             onTouchEnd={handleSeekCommit}
@@ -327,6 +327,11 @@ const VideoPlayer = forwardRef(function VideoPlayer(
               ))}
             </div>
           )}
+          </div>
+
+          <span className="time-readout">
+            {formatTime(displayTime)} / {formatTime(duration)}
+          </span>
         </div>
       </div>
 

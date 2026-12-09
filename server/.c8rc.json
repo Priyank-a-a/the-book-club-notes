@@ -1,0 +1,14 @@
+{
+  "all": true,
+  "src": ["src"],
+  "include": ["src/**/*.js"],
+  "exclude": [
+    "src/index.js",
+    "src/seed.js",
+    "src/updateVideoUrls.js",
+    "src/dedupeBooks.js"
+  ],
+  "reporter": ["text", "text-summary", "html", "lcov", "json-summary"],
+  "reports-dir": "coverage",
+  "temp-directory": "node_modules/.c8"
+}

@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { fetchBooks, friendlyError } from "../api.js";
+import EmptyState from "../components/EmptyState.jsx";
+import { ArrowRightIcon, NoteIcon } from "../components/Icons.jsx";
 import { ErrorBanner, LoadingStatus } from "../components/StatusMessage.jsx";
 import { spineClass } from "../lib/spine.js";
 
@@ -14,6 +16,32 @@ function normalizeFilter(raw) {
   const value = String(raw || "all").toLowerCase();
   if (value === "fiction" || value === "nonfiction") return value;
   return "all";
+}
+
+function uniqueById(books) {
+  return [...new Map((books || []).map((b) => [b.id, b])).values()];
+}
+
+function notesLabel(count) {
+  if (count === 0) return "No notes yet";
+  return `${count} club note${count === 1 ? "" : "s"}`;
+}
+
+function SkeletonGrid() {
+  return (
+    <ul className="book-grid" aria-hidden="true">
+      {Array.from({ length: 6 }, (_, i) => (
+        <li key={i} className="book-card is-skeleton">
+          <div className="cover skeleton-block" />
+          <div className="book-card-body">
+            <span className="skeleton-line w-70" />
+            <span className="skeleton-line w-40" />
+            <span className="skeleton-line w-90" />
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
 }
 
 export default function BookListPage() {
@@ -32,7 +60,7 @@ export default function BookListPage() {
       setError("");
       try {
         const data = await fetchBooks(filter);
-        if (!cancelled) setBooks(data.books || []);
+        if (!cancelled) setBooks(uniqueById(data.books));
       } catch (err) {
         if (!cancelled) {
           setBooks([]);
@@ -59,24 +87,22 @@ export default function BookListPage() {
 
   return (
     <main className="page">
-      <header className="header">
-        <p className="brand">Book Club Notes</p>
-        <h1>Club shelf</h1>
+      <header className="page-hero">
+        <span className="eyebrow">Your book club</span>
+        <h1 className="page-title">Club shelf</h1>
         <p className="lede">
           Pick a book, watch its intro, and pin your thoughts to the moments
           that matter.
         </p>
       </header>
 
-      <div className="shelf-toolbar">
-        <div className="filters" role="group" aria-label="Filter by genre">
+      <div className="toolbar">
+        <div className="segmented" role="group" aria-label="Filter by genre">
           {FILTERS.map((item) => (
             <button
               key={item.value}
               type="button"
-              className={
-                filter === item.value ? "filter-btn is-active" : "filter-btn"
-              }
+              className={filter === item.value ? "segment is-active" : "segment"}
               aria-pressed={filter === item.value}
               onClick={() => setFilter(item.value)}
               disabled={loading}
@@ -92,7 +118,12 @@ export default function BookListPage() {
         )}
       </div>
 
-      {loading && <LoadingStatus label="Loading books…" />}
+      {loading && (
+        <>
+          <LoadingStatus label="Loading books…" />
+          <SkeletonGrid />
+        </>
+      )}
 
       {!loading && error && (
         <ErrorBanner
@@ -104,36 +135,58 @@ export default function BookListPage() {
       {!loading && !error && (
         <section aria-live="polite" aria-label="Books">
           {books.length === 0 ? (
-            <p className="status">No books match this filter.</p>
+            <EmptyState
+              icon="search"
+              tone="pink"
+              title="No books match this filter."
+              message="Try another genre, or browse the whole shelf."
+              action={
+                filter !== "all" && (
+                  <button
+                    type="button"
+                    className="btn primary"
+                    onClick={() => setFilter("all")}
+                  >
+                    Show all books
+                  </button>
+                )
+              }
+            />
           ) : (
-            <ul className="shelf">
+            <ul className="book-grid">
               {books.map((book) => {
                 const notesCount = book.notesCount || 0;
                 return (
                   <li key={book.id}>
-                    <Link to={`/books/${book.id}`} className="shelf-row">
-                      <span
-                        className={`spine ${spineClass(book.title)}`}
+                    <Link to={`/books/${book.id}`} className="book-card">
+                      <div
+                        className={`cover ${spineClass(book.title)}`}
                         aria-hidden="true"
-                      />
-                      <span className="shelf-body">
-                        <span className="shelf-head">
-                          <span className="title">{book.title}</span>
-                          <span className="tag">{book.genre}</span>
+                      >
+                        <span className="cover-genre">{book.genre}</span>
+                        <span
+                          className={notesCount ? "note-badge" : "note-badge is-empty"}
+                        >
+                          <NoteIcon size={13} />
+                          {notesCount}
                         </span>
-                        <span className="author">by {book.author}</span>
+                        <span className="cover-letter">
+                          {book.title?.trim()?.[0] || "?"}
+                        </span>
+                      </div>
+                      <div className="book-card-body">
+                        <span className="book-card-title">{book.title}</span>
+                        <span className="book-card-author">by {book.author}</span>
                         {book.description && (
-                          <span className="shelf-blurb">{book.description}</span>
+                          <span className="book-card-blurb">{book.description}</span>
                         )}
-                        <span className="shelf-meta">
-                          {notesCount === 0
-                            ? "No notes yet"
-                            : `${notesCount} club note${notesCount === 1 ? "" : "s"}`}
+                        <span className="book-card-foot">
+                          <span className="book-card-notes">{notesLabel(notesCount)}</span>
+                          <span className="card-cta" aria-hidden="true">
+                            <ArrowRightIcon size={16} />
+                          </span>
                         </span>
-                      </span>
-                      <span className="shelf-arrow" aria-hidden="true">
-                        →
-                      </span>
+                      </div>
                     </Link>
                   </li>
                 );

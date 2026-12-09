@@ -9,12 +9,17 @@
     "start": "node src/index.js",
     "seed": "node src/seed.js",
     "update:video-url": "node src/updateVideoUrls.js",
-    "test": "node --test test/lib.test.js test/notes.test.js test/books.test.js test/summarise.test.js test/summarise-unconfigured.test.js"
+    "dedupe:books": "node src/dedupeBooks.js",
+    "test": "node --test test/lib.test.js test/notes.test.js test/books.test.js test/summarise.test.js test/summarise-unconfigured.test.js test/seed.test.js",
+    "test:coverage": "c8 npm test"
   },
   "dependencies": {
     "cors": "^2.8.5",
     "dotenv": "^16.4.7",
     "express": "^4.21.2",
     "mongoose": "^8.9.5"
+  },
+  "devDependencies": {
+    "c8": "^10.1.3"
   }
 }

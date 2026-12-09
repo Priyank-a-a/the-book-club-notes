@@ -309,6 +309,33 @@ describe("NotesPanel — delete & jump", () => {
     expect(onSeekToPin).toHaveBeenCalledWith(65);
   });
 
+  it("clicking anywhere on a pinned note card seeks to its pin", async () => {
+    const user = userEvent.setup();
+    const { onSeekToPin } = renderPanel({ notes: [pinnedNote] });
+    await user.click(screen.getByText("Pinned thought"));
+    expect(onSeekToPin).toHaveBeenCalledWith(65);
+  });
+
+  it("Edit and Delete on a pinned card do not seek", async () => {
+    deleteNote.mockResolvedValue(null);
+    const user = userEvent.setup();
+    const { onSeekToPin } = renderPanel({ notes: [pinnedNote, loosNote] });
+    await user.click(screen.getAllByRole("button", { name: "Edit" })[0]);
+    expect(screen.getByLabelText(/edit note/i)).toBeInTheDocument();
+    await user.click(screen.getByLabelText(/edit note/i));
+    await user.click(screen.getByText(/pin stays at/i));
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+    await user.click(screen.getAllByRole("button", { name: "Delete" })[0]);
+    expect(onSeekToPin).not.toHaveBeenCalled();
+  });
+
+  it("clicking an unpinned card does nothing", async () => {
+    const user = userEvent.setup();
+    const { onSeekToPin } = renderPanel({ notes: [loosNote] });
+    await user.click(screen.getByText("Loose thought"));
+    expect(onSeekToPin).not.toHaveBeenCalled();
+  });
+
   it("unpinned notes show a non-clickable Unpinned label", () => {
     renderPanel({ notes: [loosNote] });
     expect(screen.getByText("Unpinned").tagName).toBe("SPAN");
@@ -317,5 +344,18 @@ describe("NotesPanel — delete & jump", () => {
   it("highlights the note whose pin is within 3s of current time", () => {
     const { container } = renderPanel({ notes: [pinnedNote], currentTime: 66 });
     expect(container.querySelector(".note-item.is-current")).not.toBeNull();
+  });
+
+  it("orders pinned notes by timestamp on the timeline, with unpinned notes last", () => {
+    renderPanel({
+      notes: [
+        { id: "a", text: "Late", pinTime: 90 },
+        loosNote,
+        { id: "b", text: "Early", pinTime: 4 },
+      ],
+    });
+    expect(noteTexts()).toEqual(["Early", "Late", "Loose thought"]);
+    expect(screen.getByRole("list", { name: /pinned notes timeline/i })).toBeInTheDocument();
+    expect(screen.getByText("Unpinned notes")).toBeInTheDocument();
   });
 });

@@ -37,6 +37,13 @@ describe("SummaryPanel", () => {
     ).toBeInTheDocument();
   });
 
+  it("shows a friendly placeholder before any summary is generated", async () => {
+    const { rerender } = render(<SummaryPanel bookId="b1" notesCount={0} />);
+    expect(await screen.findByText("Nothing to summarise yet")).toBeInTheDocument();
+    rerender(<SummaryPanel bookId="b1" notesCount={3} />);
+    expect(screen.getByText("Your summary will appear here")).toBeInTheDocument();
+  });
+
   it("shows info message when server skips (no notes)", async () => {
     summariseBook.mockResolvedValue({
       skipped: true,

@@ -18,5 +18,12 @@ export default defineConfig({
     setupFiles: "./src/test/setup.js",
     include: ["src/**/*.test.{js,jsx}"],
     clearMocks: true,
+    coverage: {
+      provider: "v8",
+      reportsDirectory: "./coverage",
+      reporter: ["text", "text-summary", "html", "lcov", "json-summary"],
+      include: ["src/**/*.{js,jsx}"],
+      exclude: ["src/**/*.test.{js,jsx}", "src/test/**", "src/main.jsx"],
+    },
   },
 });

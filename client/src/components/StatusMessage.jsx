@@ -1,3 +1,5 @@
+import { AlertIcon } from "./Icons.jsx";
+
 export function LoadingStatus({ label = "Loading…" }) {
   return (
     <p className="status loading-status" role="status" aria-live="polite">
@@ -11,10 +13,13 @@ export function ErrorBanner({ message, onRetry, retryLabel = "Try again" }) {
   if (!message) return null;
 
   return (
-    <div className="error" role="alert">
+    <div className="error-banner" role="alert">
+      <span className="error-banner-icon">
+        <AlertIcon size={20} />
+      </span>
       <p className="error-text">{message}</p>
       {onRetry && (
-        <button type="button" className="btn ghost error-retry" onClick={onRetry}>
+        <button type="button" className="btn ghost small" onClick={onRetry}>
           {retryLabel}
         </button>
       )}

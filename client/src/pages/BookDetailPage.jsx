@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
 import { fetchBook, friendlyError } from "../api.js";
+import { ArrowLeftIcon, BookIcon, NoteIcon, PinIcon } from "../components/Icons.jsx";
 import NotesPanel from "../components/NotesPanel.jsx";
 import { ErrorBanner, LoadingStatus } from "../components/StatusMessage.jsx";
 import SummaryPanel from "../components/SummaryPanel.jsx";
@@ -84,14 +85,18 @@ export default function BookDetailPage() {
 
   return (
     <main className="page page-wide">
-      <p className="back">
-        <Link to="/">← Club shelf</Link>
-      </p>
+      <Link to="/" className="back-link">
+        <ArrowLeftIcon size={16} />
+        Club shelf
+      </Link>
 
       {loading && <LoadingStatus label="Loading book…" />}
 
       {!loading && error && (
-        <section className="panel" role="alert">
+        <section className="panel not-found" role="alert">
+          <span className="empty-icon tone-pink">
+            <BookIcon size={28} />
+          </span>
           <h1 className="detail-title">Book not found</h1>
           <ErrorBanner
             message={error}
@@ -108,30 +113,39 @@ export default function BookDetailPage() {
         <>
           <header className="book-hero">
             <div
-              className={`book-cover ${spineClass(book.title)}`}
+              className={`hero-cover cover ${spineClass(book.title)}`}
               aria-hidden="true"
             >
-              <span className="book-cover-title">{book.title}</span>
-              <span className="book-cover-author">{book.author}</span>
+              <span className="cover-letter">{book.title?.trim()?.[0] || "?"}</span>
             </div>
-            <div className="book-hero-text">
-              <p className="brand">{book.genre}</p>
-              <h1 className="detail-title">{book.title}</h1>
-              <p className="author-line">by {book.author}</p>
+            <div className="hero-text">
+              <div className="hero-title-row">
+                <h1 className="detail-title">{book.title}</h1>
+                <span className="eyebrow">{book.genre}</span>
+              </div>
               <p className="description">
                 {book.description || "No description yet."}
               </p>
-              <p className="hero-meta">
-                {notesCount === 0
-                  ? "No club notes yet"
-                  : `${notesCount} club note${notesCount === 1 ? "" : "s"}`}
-                {pins.length > 0 && ` · ${pins.length} pinned to the intro`}
-              </p>
+              <div className="hero-stats">
+                <p className="author-line">by {book.author}</p>
+                <span className="stat-chip tone-violet">
+                  <NoteIcon size={14} />
+                  {notesCount === 0
+                    ? "No club notes yet"
+                    : `${notesCount} club note${notesCount === 1 ? "" : "s"}`}
+                </span>
+                {pins.length > 0 && (
+                  <span className="stat-chip tone-pink">
+                    <PinIcon size={14} />
+                    {pins.length} pinned to the intro
+                  </span>
+                )}
+              </div>
             </div>
           </header>
 
           <div className="studio">
-            <div className="studio-main">
+            <div className="studio-video">
               <VideoPlayer
                 ref={videoRef}
                 bookId={book.id}
@@ -142,7 +156,7 @@ export default function BookDetailPage() {
                 pins={pins}
               />
             </div>
-            <div className="studio-side">
+            <div className="studio-notes">
               <NotesPanel
                 bookId={book.id}
                 notes={book.notes}
@@ -151,9 +165,10 @@ export default function BookDetailPage() {
                 onSeekToPin={handleSeekToPin}
               />
             </div>
+            <div className="studio-summary">
+              <SummaryPanel bookId={book.id} notesCount={notesCount} />
+            </div>
           </div>
-
-          <SummaryPanel bookId={book.id} notesCount={notesCount} />
         </>
       )}
     </main>

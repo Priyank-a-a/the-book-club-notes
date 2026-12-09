@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { createNote, deleteNote, friendlyError, updateNote } from "../api.js";
+import EmptyState from "./EmptyState.jsx";
+import { PinIcon } from "./Icons.jsx";
 
 const MAX_LENGTH = 2000;
 const INVISIBLE_CHARS = /[\u200B-\u200D\u2060\uFEFF]/g;
@@ -149,6 +151,13 @@ export default function NotesPanel({
     onSeekToPin(note.pinTime);
   }
 
+  function handleCardClick(event, note) {
+    // Edit/Delete/chip handle their own clicks; don't hijack text selection either.
+    if (event.target.closest("button, a, input, textarea, select")) return;
+    if (window.getSelection?.()?.toString()) return;
+    handleJump(note);
+  }
+
   const liveLabel = formatTime(currentTime);
 
   function isCurrent(note) {
@@ -159,27 +168,35 @@ export default function NotesPanel({
     );
   }
 
-  return (
-    <section className="panel notes-panel">
-      <div className="panel-head">
-        <h2 className="panel-title">Notes</h2>
-        <span className="count-chip">{notes?.length || 0}</span>
-      </div>
+  const allNotes = notes || [];
+  // Stable sort keeps creation order for notes pinned at the same second.
+  const pinnedNotes = allNotes
+    .filter((n) => n.pinTime != null)
+    .sort((a, b) => a.pinTime - b.pinTime);
+  const unpinnedNotes = allNotes.filter((n) => n.pinTime == null);
 
-      {!notes?.length ? (
-        <p className="status notes-empty">
-          No notes yet. Play the intro and capture your first thought below.
-        </p>
-      ) : (
-        <ul className="notes-list">
-          {notes.map((note) => {
+  function renderNote(note, index) {
             const pinned = note.pinTime != null;
-            const itemClass = isCurrent(note)
-              ? "note-item is-current"
-              : "note-item";
+            const editing = editingId === note.id;
+            const jumpable = pinned && !editing && Boolean(onSeekToPin);
+            const itemClass = [
+              "note-item",
+              `dot-${index % 5}`,
+              isCurrent(note) && "is-current",
+              jumpable && "is-jumpable",
+            ]
+              .filter(Boolean)
+              .join(" ");
             return (
-              <li key={note.id} className={itemClass}>
-                {editingId === note.id ? (
+              <li
+                key={note.id}
+                className={itemClass}
+                onClick={jumpable ? (e) => handleCardClick(e, note) : undefined}
+                title={jumpable ? `Jump video to ${formatTime(note.pinTime)}` : undefined}
+              >
+                <span className="timeline-dot" aria-hidden="true" />
+                <div className="note-card">
+                {editing ? (
                   <form className="note-form compact" onSubmit={handleUpdate}>
                     <textarea
                       className="note-input"
@@ -236,6 +253,7 @@ export default function NotesPanel({
                           onClick={() => handleJump(note)}
                           title={`Jump video to ${formatTime(note.pinTime)}`}
                         >
+                          <PinIcon size={12} />
                           {formatTime(note.pinTime)}
                         </button>
                       ) : (
@@ -262,11 +280,17 @@ export default function NotesPanel({
                     <p className="note-text">{note.text}</p>
                   </>
                 )}
+                </div>
               </li>
             );
-          })}
-        </ul>
-      )}
+  }
+
+  return (
+    <section className="panel notes-panel">
+      <div className="panel-head">
+        <h2 className="panel-title">Notes</h2>
+        <span className="count-chip">{allNotes.length}</span>
+      </div>
 
       <form className="note-form composer" onSubmit={handleCreate}>
         <label className="field-label" htmlFor="new-note">
@@ -316,6 +340,32 @@ export default function NotesPanel({
           </button>
         </div>
       </form>
+
+      {allNotes.length === 0 ? (
+        <EmptyState
+          compact
+          icon="note"
+          tone="cyan"
+          title="No notes yet"
+          message="Press play, and when a moment sparks a thought, jot it down above. It'll be pinned right to that second."
+        />
+      ) : (
+        <div className="notes-scroll">
+          {pinnedNotes.length > 0 && (
+            <ol className="timeline notes-list" aria-label="Pinned notes timeline">
+              {pinnedNotes.map(renderNote)}
+            </ol>
+          )}
+          {unpinnedNotes.length > 0 && (
+            <>
+              <h3 className="timeline-group">Unpinned notes</h3>
+              <ul className="timeline is-unpinned notes-list" aria-label="Unpinned notes">
+                {unpinnedNotes.map((note, i) => renderNote(note, i + pinnedNotes.length))}
+              </ul>
+            </>
+          )}
+        </div>
+      )}
     </section>
   );
 }
