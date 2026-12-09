@@ -22,5 +22,5 @@ export const CLIENT_ORIGIN = process.env.CLIENT_ORIGIN || "http://localhost:5173
 
 /** Groq free-tier key — server only, never expose to the client. */
 export const GROQ_API_KEY = process.env.GROQ_API_KEY || "";
-export const GROQ_MODEL = process.env.GROQ_MODEL || "llama-3.1-8b-instant";
+export const GROQ_MODEL = process.env.GROQ_MODEL || "openai/gpt-oss-20b";
 export const SUMMARY_DAILY_LIMIT = Number(process.env.SUMMARY_DAILY_LIMIT || 10);
