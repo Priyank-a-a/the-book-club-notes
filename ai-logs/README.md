@@ -1,21 +1,5 @@
-# AI logs
+One thing that AI got wrong and I caught:
 
-This project was built with Cursor AI agents.
+1. The UI improvement took a lot of prompts. It created a very basic UI where a lot of empty spaces were present which made the UI seem a bit unprofessional. Basic issues like the components' height and width were incorrectly aligned and the icons were way too big for the screen.
 
-## What to include for reviewers
-
-1. Export unedited chat/session transcripts from Cursor (or link them here).
-2. Place exports in this folder, for example:
-   - `ai-logs/phase-0-to-6-session.md`
-   - or PDF/HTML exports from the chat UI
-
-## One thing the AI got wrong (and how it was caught)
-
-**Issue:** The first video source used a public Google sample MP4 URL  
-(`commondatastorage.googleapis.com/.../ForBiggerEscapes.mp4`).
-
-**What went wrong:** That URL returns **HTTP 403**, so the intro video never played in the browser even though the player UI rendered.
-
-**How it was caught:** Manual testing — Play did nothing / media failed to load. Checking the URL with `curl -I` confirmed `403 Forbidden`.
-
-**Fix:** Switched to a local sample at `client/public/videos/intro.mp4` (copied from a downloaded `mov_bbb.mp4`), updated all book `videoUrl` values, and added explicit Play / Pause / Seek controls.
+2. The feature to save video play position on refresh was incorrectly implemented as at first it was not saving the position and when it did it was being saved such that when i navigated to homepage and came back to the video page it was still at the saved timestamp.
